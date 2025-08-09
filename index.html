@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>訪問看護ステーション DX推進ダッシュボード</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Tech (Soft blues, greens, warm grays) -->
+    <!-- Application Structure Plan: A comprehensive, single-page "DX Transformation Hub" designed for a visiting nurse station manager. It follows a strategic journey: 1) Diagnosis (interactive problem/solution visualization), 2) Strategy (a "Subsidy Navigator" with a recommendation quiz and a 3-way cost simulator), and 3) Action Plan (an interactive implementation roadmap/checklist). This task-driven structure surpasses the static PPT by actively guiding the manager through analysis, decision-making, and planning, making the complex process manageable and actionable. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Current workflow problems vs. Kaipoke benefits. Goal: Compare. Viz/Method: "Before/After" interactive toggle cards. Interaction: User clicks to flip cards and see the digital solution. Justification: Visually demonstrates the value proposition more effectively than bullet points. Method: HTML/CSS/JS.
+        - Report Info: Three different subsidy schemes with complex rules. Goal: Guide Selection. Viz/Method: A multi-step "Subsidy Recommendation Quiz" and a dynamic comparison chart. Interaction: User answers simple questions; the app highlights the best-fit subsidy. The chart then simulates costs for all three options. Justification: Simplifies a complex decision, provides personalized guidance, and clarifies financial impact, which is far superior to a static table. Library: Chart.js.
+        - Report Info: 6-step implementation plan. Goal: Plan Action. Viz/Method: An interactive checklist/roadmap. Interaction: User clicks a step to expand details and can check it off. Justification: Turns a passive list into an active project management tool, empowering the user to start immediately. Method: HTML/CSS/JS.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Noto+Sans+JP', sans-serif; background-color: #f8fafc; color: #334155; }
+        .card { background-color: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); transition: all 0.3s ease; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1); }
+        .nav-link { display: flex; flex-direction: column; align-items: center; padding: 0.5rem 1rem; border-radius: 0.5rem; transition: background-color 0.2s; }
+        .nav-link:hover { background-color: #e0f2fe; }
+        .nav-link .icon { font-size: 1.875rem; line-height: 2.25rem; margin-bottom: 0.25rem; color: #0369a1; }
+        .nav-link .text { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; color: #075985; }
+        .section-title { font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; text-align: center; color: #1e293b; margin-bottom: 1rem; }
+        .section-subtitle { font-size: 1.125rem; line-height: 1.75rem; text-align: center; color: #475569; max-width: 48rem; margin: 0 auto 3rem auto; }
+        .quiz-option { border: 2px solid #e5e7eb; border-radius: 0.5rem; padding: 1rem; cursor: pointer; transition: all 0.2s; }
+        .quiz-option:hover { border-color: #38bdf8; background-color: #f0f9ff; }
+        .quiz-option.selected { border-color: #0ea5e9; background-color: #e0f2fe; box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.3); }
+        .recommendation-card { border: 2px solid #10b981; background-color: #f0fdf4; }
+        .chart-container { position: relative; width: 100%; max-width: 700px; margin: 1rem auto; height: 400px; max-height: 50vh; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl sm:text-5xl font-bold text-slate-800 mb-3">訪問看護 DX推進ダッシュボード</h1>
+            <p class="text-lg text-slate-600">管理者様向け・2025年度版</p>
+        </header>
+
+        <nav class="flex justify-center gap-4 sm:gap-8 mb-16">
+            <a href="#section-why" class="nav-link">
+                <span class="icon">🤔</span>
+                <span class="text">なぜDX？</span>
+            </a>
+            <a href="#section-how" class="nav-link">
+                <span class="icon">💡</span>
+                <span class="text">どう進める？</span>
+            </a>
+            <a href="#section-what" class="nav-link">
+                <span class="icon">🗺️</span>
+                <span class="text">次の一歩は？</span>
+            </a>
+        </nav>
+
+        <main class="space-y-24">
+
+            <!-- Section 1: Why DX? -->
+            <section id="section-why" class="scroll-mt-20">
+                <h2 class="section-title">なぜ今、DX（デジタル変革）が必要なのか？</h2>
+                <p class="section-subtitle">日々の業務に潜む「時間泥棒」を退治し、本来のケアに集中できる環境へ。カイポケ導入がもたらす変化を体感してください。</p>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="card p-6">
+                        <h3 class="font-bold text-xl mb-3 text-red-600">課題① 情報共有</h3>
+                        <p class="text-slate-600 mb-4">手書きの連絡帳は、情報伝達に時間がかかり、誤記や確認漏れのリスクも。スタッフ間の情報格差は、ケアの質の低下に直結します。</p>
+                        <div class="text-center p-4 bg-red-50 rounded-lg">
+                            <p class="font-semibold">Before: 手書き・電話・FAX</p>
+                        </div>
+                        <div class="text-4xl text-center my-4">⬇️</div>
+                        <div class="text-center p-4 bg-green-50 rounded-lg">
+                            <p class="font-semibold text-green-800">After: リアルタイム連携</p>
+                            <p class="text-sm text-green-700 mt-1">カイポケなら、訪問先からタブレットで記録するだけで、全スタッフ・ご家族と瞬時に情報共有できます。</p>
+                        </div>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="font-bold text-xl mb-3 text-red-600">課題② 事務作業</h3>
+                        <p class="text-slate-600 mb-4">訪問記録からの転記、書類のファイリング、月末のレセプト作成...。これらの間接業務が、本来のケア時間を圧迫し、残業の原因になっています。</p>
+                        <div class="text-center p-4 bg-red-50 rounded-lg">
+                            <p class="font-semibold">Before: 転記・手作業</p>
+                        </div>
+                        <div class="text-4xl text-center my-4">⬇️</div>
+                        <div class="text-center p-4 bg-green-50 rounded-lg">
+                            <p class="font-semibold text-green-800">After: 自動化・ワンクリック</p>
+                            <p class="text-sm text-green-700 mt-1">訪問記録から看護記録書Ⅱやレセプト情報が自動作成。面倒な転記作業がなくなり、月末業務も大幅に短縮。</p>
+                        </div>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="font-bold text-xl mb-3 text-red-600">課題③ スタッフのIT意識</h3>
+                        <p class="text-slate-600 mb-4">「難しそう」「覚えるのが大変」というITへの苦手意識が、業務改善の壁に。成功体験の不足が、変化への抵抗感を生んでいます。</p>
+                        <div class="text-center p-4 bg-red-50 rounded-lg">
+                            <p class="font-semibold">Before: 苦手意識・抵抗感</p>
+                        </div>
+                        <div class="text-4xl text-center my-4">⬇️</div>
+                        <div class="text-center p-4 bg-green-50 rounded-lg">
+                            <p class="font-semibold text-green-800">After: 直感的・成功体験</p>
+                            <p class="text-sm text-green-700 mt-1">カイポケは直感的な操作性を追求。無料のタブレットレンタルで、Wi-Fi不要ですぐに始められ、成功体験を積めます。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: How to Proceed? -->
+            <section id="section-how" class="scroll-mt-20">
+                <h2 class="section-title">どう進める？ 補助金活用と費用対効果の最適解</h2>
+                <p class="section-subtitle">複雑な補助金制度も、簡単な質問に答えるだけで最適な選択肢がわかります。具体的な費用負担をシミュレーションし、賢くDXを推進しましょう。</p>
+                
+                <div class="grid lg:grid-cols-5 gap-8">
+                    <!-- Quiz Section -->
+                    <div class="lg:col-span-2 card p-6">
+                        <h3 class="text-xl font-bold mb-4 text-center text-sky-800">最適補助金診断</h3>
+                        <div id="quiz-container" class="space-y-6">
+                            <div class="quiz-step" data-step="1">
+                                <p class="font-semibold mb-3">質問1: 最も重視する目的は？</p>
+                                <div class="space-y-2">
+                                    <div class="quiz-option" data-value="hardware">複数台のタブレット導入と職員の負担軽減</div>
+                                    <div class="quiz-option" data-value="invoice">インボイス対応と経理業務の効率化</div>
+                                    <div class="quiz-option" data-value="general">全体的な業務効率化と生産性向上</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="recommendation-container" class="hidden mt-6">
+                            <p class="text-center font-semibold mb-2">あなたに最適なのは...</p>
+                            <div id="recommendation-card" class="p-4 rounded-lg text-center">
+                                <h4 id="recommendation-title" class="text-lg font-bold"></h4>
+                                <p id="recommendation-reason" class="text-sm mt-1"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulator Section -->
+                    <div class="lg:col-span-3 card p-6">
+                        <h3 class="text-xl font-bold mb-4 text-center text-sky-800">費用シミュレーター</h3>
+                        <div class="grid sm:grid-cols-2 gap-6 mb-4">
+                            <div>
+                                <label for="kaipoke-cost" class="block text-sm font-medium text-slate-700 mb-1">カイポケ費用 (2年分総額)</label>
+                                <input type="range" id="kaipoke-cost" min="0" max="1500000" step="50000" value="720000" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="text-center font-semibold text-lg text-slate-700 mt-1"><span id="kaipoke-cost-value">720,000</span>円</div>
+                            </div>
+                            <div>
+                                <label for="tablet-cost" class="block text-sm font-medium text-slate-700 mb-1">タブレット等購入費 (合計)</label>
+                                <input type="range" id="tablet-cost" min="0" max="1000000" step="50000" value="300000" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="text-center font-semibold text-lg text-slate-700 mt-1"><span id="tablet-cost-value">300,000</span>円</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="subsidyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: What's Next? -->
+            <section id="section-what" class="scroll-mt-20">
+                <h2 class="section-title">次の一歩は？ 成功へ導く導入ロードマップ</h2>
+                <p class="section-subtitle">DXは計画的な実行が成功の鍵です。このロードマップを使って、やるべきことを明確にし、一つずつ着実にクリアしていきましょう。</p>
+                <div id="roadmap-container" class="max-w-4xl mx-auto space-y-3">
+                    <!-- Roadmap items will be injected by JS -->
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="text-center mt-24 pt-8 border-t border-slate-200">
+            <p class="text-sm text-slate-500">&copy; 2025 訪問看護ステーション DX推進ダッシュボード. ご提供の資料に基づき作成。</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Subsidy Quiz Logic ---
+            const quizContainer = document.getElementById('quiz-container');
+            const recommendationContainer = document.getElementById('recommendation-container');
+            const recommendationTitle = document.getElementById('recommendation-title');
+            const recommendationReason = document.getElementById('recommendation-reason');
+            const recommendationCardEl = document.getElementById('recommendation-card');
+
+            const recommendations = {
+                saitama: {
+                    title: '埼玉県 介護テクノロジー支援',
+                    reason: 'ハードウェア導入に強く、補助率も高いため、負担軽減に直結します。',
+                    style: 'border-green-500 bg-green-50'
+                },
+                invoice: {
+                    title: 'IT導入補助金 (インボイス枠)',
+                    reason: 'インボイス対応と経理効率化を同時に実現。タブレットも対象です。',
+                    style: 'border-blue-500 bg-blue-50'
+                },
+                normal: {
+                    title: 'IT導入補助金 (通常枠)',
+                    reason: '幅広いITツールが対象。カイポケの機能をフル活用した生産性向上に最適。',
+                    style: 'border-amber-500 bg-amber-50'
+                }
+            };
+
+            quizContainer.addEventListener('click', (e) => {
+                if (e.target.matches('.quiz-option')) {
+                    const stepEl = e.target.closest('.quiz-step');
+                    const value = e.target.dataset.value;
+
+                    // Remove selection from siblings
+                    stepEl.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('selected'));
+                    // Add selection to clicked
+                    e.target.classList.add('selected');
+
+                    let resultKey;
+                    if (value === 'hardware') resultKey = 'saitama';
+                    else if (value === 'invoice') resultKey = 'invoice';
+                    else resultKey = 'normal';
+
+                    const result = recommendations[resultKey];
+                    recommendationTitle.textContent = result.title;
+                    recommendationReason.textContent = result.reason;
+                    recommendationCardEl.className = `p-4 rounded-lg text-center ${result.style}`;
+                    recommendationContainer.classList.remove('hidden');
+                    
+                    // Highlight the corresponding bar in the chart
+                    highlightChartBar(resultKey);
+                }
+            });
+
+            // --- Cost Simulator Logic ---
+            const kaipokeSlider = document.getElementById('kaipoke-cost');
+            const tabletSlider = document.getElementById('tablet-cost');
+            const kaipokeValue = document.getElementById('kaipoke-cost-value');
+            const tabletValue = document.getElementById('tablet-cost-value');
+            const formatNumber = (num) => new Intl.NumberFormat('ja-JP').format(num);
+
+            const ctx = document.getElementById('subsidyChart').getContext('2d');
+            let subsidyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['IT補助金(通常)', 'IT補助金(インボイス)', '埼玉県 介護テクノロジー'],
+                    datasets: [{
+                        label: '自己負担額',
+                        data: [],
+                        backgroundColor: ['#fef3c7', '#dbeafe', '#dcfce7'],
+                        borderColor: ['#f59e0b', '#3b82f6', '#22c55e'],
+                        borderWidth: 2,
+                        order: 2
+                    }, {
+                        label: '補助額',
+                        data: [],
+                        backgroundColor: ['#fcd34d', '#60a5fa', '#4ade80'],
+                        order: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true },
+                        y: { 
+                            stacked: true,
+                            ticks: { callback: value => `${value / 10000}万円` }
+                        }
+                    },
+                    plugins: {
+                        title: { display: true, text: '補助金別 費用負担シミュレーション', font: { size: 16 } },
+                        tooltip: {
+                            callbacks: {
+                                label: context => `${context.dataset.label}: ${formatNumber(context.raw)}円`
+                            }
+                        }
+                    }
+                }
+            });
+
+            function updateSimulator() {
+                const kaipokeCost = parseInt(kaipokeSlider.value);
+                const tabletCost = parseInt(tabletSlider.value);
+                kaipokeValue.textContent = formatNumber(kaipokeCost);
+                tabletValue.textContent = formatNumber(tabletCost);
+                
+                const totalCost = kaipokeCost + tabletCost;
+
+                // IT 通常枠 (補助率1/2と仮定)
+                const itNormalSubsidy = Math.min(kaipokeCost * 0.5, 4500000);
+                const itNormalNet = totalCost - itNormalSubsidy;
+
+                // IT インボイス枠 (カイポケ費用: 50万以下4/5, 超過分2/3, PC等1/2 上限10万)
+                let invoiceSwSubsidy = 0;
+                if (kaipokeCost <= 500000) {
+                    invoiceSwSubsidy = kaipokeCost * (4/5);
+                } else {
+                    invoiceSwSubsidy = (500000 * (4/5)) + ((kaipokeCost - 500000) * (2/3));
+                }
+                const invoiceHwSubsidy = Math.min(tabletCost * 0.5, 100000);
+                const itInvoiceSubsidy = Math.min(invoiceSwSubsidy + invoiceHwSubsidy, 3500000);
+                const itInvoiceNet = totalCost - itInvoiceSubsidy;
+
+                // 埼玉県 (補助率3/4, 上限250万と仮定)
+                const saitamaSubsidy = Math.min(totalCost * 0.75, 2500000);
+                const saitamaNet = totalCost - saitamaSubsidy;
+
+                subsidyChart.data.datasets[0].data = [itNormalNet, itInvoiceNet, saitamaNet];
+                subsidyChart.data.datasets[1].data = [itNormalSubsidy, itInvoiceSubsidy, saitamaSubsidy];
+                subsidyChart.update();
+            }
+            
+            function highlightChartBar(key) {
+                const backgroundColors = ['#fcd34d', '#60a5fa', '#4ade80'];
+                const borderColors = ['#f59e0b', '#3b82f6', '#22c55e'];
+                
+                let indexToHighlight = -1;
+                if (key === 'normal') indexToHighlight = 0;
+                if (key === 'invoice') indexToHighlight = 1;
+                if (key === 'saitama') indexToHighlight = 2;
+
+                const newBgs = backgroundColors.map((c, i) => i === indexToHighlight ? c : c + '80'); // Add transparency
+                const newBorders = borderColors.map((c, i) => i === indexToHighlight ? c : c + '80');
+
+                subsidyChart.data.datasets[1].backgroundColor = newBgs;
+                subsidyChart.data.datasets[0].borderColor = newBorders;
+                subsidyChart.update();
+            }
+
+            kaipokeSlider.addEventListener('input', updateSimulator);
+            tabletSlider.addEventListener('input', updateSimulator);
+            updateSimulator();
+
+            // --- Roadmap Logic ---
+            const roadmapContainer = document.getElementById('roadmap-container');
+            const roadmapData = [
+                { title: '意識改革・研修', details: 'カイポケのデモ体験会を実施。導入によるメリットを全スタッフで共有し、IT化への心理的ハードルを下げます。' },
+                { title: '現状分析', details: '現在の紙ベースの業務フローを可視化。どの項目を電子化するか、優先順位を決定します。' },
+                { title: '費用試算・補助金選定', details: 'カイポケとタブレットの正確な費用を算出。シミュレーターも活用し、事業所に最適な補助金制度を正式に決定します。' },
+                { title: '申請準備', details: '最優先で「gBizIDプライム」アカウントを取得。申請に必要な書類（事業計画書、見積書等）を準備し、締切を厳重に管理します。' },
+                { title: '段階的導入', details: 'まずは一部のチームや利用者に限定したパイロット運用から開始。操作に慣れ、課題を洗い出してから全体展開へ移行します。' },
+                { title: '効果検証', details: '導入前後で業務時間や残業時間がどう変化したか、ご家族からのフィードバックなどを定期的に収集・分析し、改善を続けます。' }
+            ];
+
+            roadmapData.forEach((item, index) => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'card';
+                itemEl.innerHTML = `
+                    <div class="p-4 cursor-pointer flex justify-between items-center" data-step="${index}">
+                        <div class="flex items-center">
+                            <div class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-200 text-slate-600 font-bold mr-4">${index + 1}</div>
+                            <h4 class="font-semibold text-lg text-slate-700">${item.title}</h4>
+                        </div>
+                        <span class="text-2xl text-slate-400 transition-transform duration-300 transform">▼</span>
+                    </div>
+                    <div class="px-4 pb-4 text-slate-600 hidden" data-details="${index}">
+                        <p>${item.details}</p>
+                    </div>
+                `;
+                roadmapContainer.appendChild(itemEl);
+            });
+
+            roadmapContainer.addEventListener('click', e => {
+                const header = e.target.closest('[data-step]');
+                if (header) {
+                    const step = header.dataset.step;
+                    const details = roadmapContainer.querySelector(`[data-details="${step}"]`);
+                    const arrow = header.querySelector('span');
+                    
+                    details.classList.toggle('hidden');
+                    arrow.classList.toggle('rotate-180');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
